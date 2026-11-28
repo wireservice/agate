@@ -2,6 +2,13 @@ from agate import utils
 from agate.rows import Row
 
 
+def _is_excluded_key_column(column_index, right_key_indices, columns, full_outer):
+    
+    # Right-table key columns are left out of the joined table, unless the
+    # caller picked the output columns explicitly or this is a full outer join.
+    
+    return columns is None and column_index in right_key_indices and not full_outer
+
 def join(self, right_table, left_key=None, right_key=None, inner=False, full_outer=False, require_match=False,
          columns=None):
     """
@@ -126,12 +133,11 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
     for i, column in enumerate(right_table._columns):
         name = column.name
 
-        if not full_outer:
-            if columns is None and i in right_key_indices:
-                continue
+        if _is_excluded_key_column(i, right_key_indices, columns, full_outer):
+            continue
 
-            if columns is not None and name not in columns:
-                continue
+        if not full_outer and columns is not None and name not in columns:
+            continue
 
         if name in self.column_names:
             column_names.append('%s2' % name)
@@ -174,7 +180,7 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
                 new_row = list(self._rows[left_index])
 
                 for k, v in enumerate(right_row):
-                    if columns is None and k in right_key_indices and not full_outer:
+                    if _is_excluded_key_column(k, right_key_indices, columns, full_outer):
                         continue
 
                     new_row.append(v)
@@ -188,7 +194,7 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
             new_row = list(self._rows[left_index])
 
             for k, v in enumerate(right_table._column_names):
-                if columns is None and k in right_key_indices and not full_outer:
+                if _is_excluded_key_column(k, right_key_indices, columns, full_outer):
                     continue
 
                 new_row.append(None)
