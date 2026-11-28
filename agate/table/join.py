@@ -154,7 +154,9 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
     # Collect new rows
     rows = []
 
-    if self._row_names is not None and not full_outer:
+    keep_row_names = self._row_names is not None and not full_outer
+
+    if keep_row_names:
         row_names = []
     else:
         row_names = None
@@ -179,7 +181,7 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
 
                 rows.append(Row(new_row, column_names))
 
-                if self._row_names is not None and not full_outer:
+                if keep_row_names:
                     row_names.append(self._row_names[left_index])
         # Rows without matches
         elif not inner:
@@ -193,7 +195,7 @@ def join(self, right_table, left_key=None, right_key=None, inner=False, full_out
 
             rows.append(Row(new_row, column_names))
 
-            if self._row_names is not None and not full_outer:
+            if keep_row_names:
                 row_names.append(self._row_names[left_index])
 
     # Full outer join
