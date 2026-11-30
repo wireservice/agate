@@ -23,6 +23,10 @@ class Change(Computation):
         self._after_column_name = after_column_name
 
     def get_computed_data_type(self, table):
+        """
+        Return the :class:`.TimeDelta` data type for date and time
+        columns, or the :class:`.Number` data type for number columns.
+        """
         before_column = table.columns[self._before_column_name]
 
         if isinstance(before_column.data_type, (Date, DateTime, TimeDelta)):
@@ -31,6 +35,15 @@ class Change(Computation):
             return Number()
 
     def validate(self, table):
+        """
+        Verify the change can be computed.
+
+        Raises :class:`.DataTypeError` when the before and after
+        columns are not of the same type, or when neither contains
+        :class:`.Number`, :class:`.Date`, :class:`.DateTime` or
+        :class:`.TimeDelta` data. Warns when either column contains
+        nulls, since null values are passed through as nulls.
+        """
         before_column = table.columns[self._before_column_name]
         after_column = table.columns[self._after_column_name]
 
@@ -51,6 +64,13 @@ class Change(Computation):
                             'Number, Date, DateTime or TimeDelta.')
 
     def run(self, table):
+        """
+        Calculate the difference between the before and after
+        columns, row by row.
+
+        :returns: A list of differences, with :code:`None` where
+            either value is null.
+        """
         new_column = []
 
         for row in table.rows:
