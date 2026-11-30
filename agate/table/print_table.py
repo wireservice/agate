@@ -13,6 +13,7 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
     Print a text-based view of the data in this table.
 
     The output of this method is GitHub Flavored Markdown (GFM) compatible.
+    LF, CRLF, and CR line breaks in cell values are displayed as :code:`↵`.
 
     :param max_rows:
         The maximum number of rows to display before truncating the data. This
@@ -101,7 +102,7 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
                     locale=locale
                 )
             else:
-                v = str(v).replace('\n', '↵')
+                v = str(v).replace('\r\n', '↵').replace('\r', '↵').replace('\n', '↵')
 
             if max_column_width is not None and len(v) > max_column_width:
                 v = '{}{}'.format(v[:max_column_width - len_truncation], truncation)
