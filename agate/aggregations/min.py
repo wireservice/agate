@@ -17,18 +17,36 @@ class Min(Aggregation):
         self._column_name = column_name
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Date`, :class:`.DateTime`,
+        :class:`.Number` or :class:`.TimeDelta` data type of the
+        column.
+        """
         column = table.columns[self._column_name]
 
         if isinstance(column.data_type, (Date, DateTime, Number, TimeDelta)):
             return column.data_type
 
     def validate(self, table):
+        """
+        Verify the minimum can be found.
+
+        Raises :class:`.DataTypeError` when the column does not
+        contain :class:`.Date`, :class:`.DateTime`, :class:`.Number`
+        or :class:`.TimeDelta` data.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, (Date, DateTime, Number, TimeDelta)):
             raise DataTypeError('Min can only be applied to columns containing DateTime, Date or Number data.')
 
     def run(self, table):
+        """
+        Find the minimum value in the column, excluding null values.
+
+        :returns: The minimum value in the column, or :code:`None`
+        when the column contains no non-null values.
+        """
         column = table.columns[self._column_name]
 
         data = column.values_without_nulls()
