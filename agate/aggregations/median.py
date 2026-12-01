@@ -21,12 +21,24 @@ class Median(Aggregation):
         self._percentiles = Percentiles(column_name)
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Number` or :class:`.TimeDelta` data type
+        of the column.
+        """
         column = table.columns[self._column_name]
 
         if isinstance(column.data_type, (Number, TimeDelta)):
             return column.data_type
 
     def validate(self, table):
+        """
+        Verify the median can be computed.
+
+        Raises :class:`.DataTypeError` when the column does not
+        contain :class:`.Number` or :class:`.TimeDelta` data. Warns
+        when the column contains nulls, since null values are
+        excluded from the calculation.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, (Number, TimeDelta)):
@@ -38,6 +50,12 @@ class Median(Aggregation):
             warn_null_calculation(self, column)
 
     def run(self, table):
+        """
+        Calculate the median of the column, excluding null values.
+
+        :returns: The median of the column, or :code:`None` when the
+        column contains no non-null values.
+        """
         percentiles = self._percentiles.run(table)
 
         return percentiles[50]
