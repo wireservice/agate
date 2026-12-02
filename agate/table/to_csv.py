@@ -11,7 +11,8 @@ def to_csv(self, path, **kwargs):
     The ``lineterminator`` defaults to the newline character (LF, ``\\n``).
 
     :param path:
-        Filepath or file-like object to write to.
+        Filepath or file-like object to write to. Open text file handles with
+        ``newline=''`` to preserve the CSV writer's record terminator.
     """
     from agate import csv
 
@@ -31,7 +32,7 @@ def to_csv(self, path, **kwargs):
             if dirpath and not os.path.exists(dirpath):
                 os.makedirs(dirpath)
 
-            f = open(path, 'w')
+            f = open(path, 'w', newline='')
 
         writer = csv.writer(f, **kwargs)
         writer.writerow(self._column_names)

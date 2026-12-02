@@ -2,6 +2,9 @@ import csv
 import os
 import sys
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from agate import Table
 from agate.data_types import Boolean, Date, DateTime, Number, Text, TimeDelta
@@ -53,6 +56,19 @@ class TestToCSV(AgateTestCase):
         self.assertEqual(contents1, contents2)
 
         os.remove('.test.csv')
+
+    def test_path_preserves_explicit_record_terminator(self):
+        table = Table([('a',)], ['label'], [Text()])
+
+        # Reproduce Windows text-mode newline translation on any platform.
+        def windows_open(path, mode, newline=None):
+            return open(path, mode, newline='\r\n' if newline is None else newline)
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'table.csv'
+            with patch('agate.table.to_csv.open', windows_open):
+                table.to_csv(path, lineterminator='\r\n')
+            self.assertEqual(path.read_bytes(), b'label\r\na\r\n')
 
     def test_to_csv_file_like_object(self):
         table = Table(self.rows, self.column_names, self.column_types)
