@@ -20,9 +20,20 @@ class Variance(Aggregation):
         self._mean = Mean(column_name)
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Number` data type of the column.
+        """
         return Number()
 
     def validate(self, table):
+        """
+        Verify the sample variance can be computed.
+
+        Raises :class:`.DataTypeError` when the column does not
+        contain :class:`.Number` data. Warns when the column
+        contains nulls, since null values are excluded from the
+        calculation.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, Number):
@@ -34,6 +45,14 @@ class Variance(Aggregation):
             warn_null_calculation(self, column)
 
     def run(self, table):
+        """
+        Calculate the sample variance of the column, excluding
+        null values.
+
+        :returns: The sample variance of the column, or
+            :code:`None` when the column contains no non-null
+                values.
+                """
         column = table.columns[self._column_name]
 
         data = column.values_without_nulls()
