@@ -22,12 +22,24 @@ class Any(Aggregation):
             self._test = lambda d: d == test
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Boolean` data type of the column.
+        """
         return Boolean()
 
     def validate(self, table):
+        """
+        Verify the named column exists in the table.
+        """
         table.columns[self._column_name]
 
     def run(self, table):
+        """
+        Test whether any value in the column passes the test.
+
+        :returns: :code:`True` if any value in the column passes the
+            test, otherwise :code:`False`.
+        """
         column = table.columns[self._column_name]
         data = column.values()
 
