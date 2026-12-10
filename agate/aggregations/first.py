@@ -20,9 +20,18 @@ class First(Aggregation):
         self._test = test
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the data type of the column.
+        """
         return table.columns[self._column_name].data_type
 
     def validate(self, table):
+        """
+        Verify a value passing the test exists in the column.
+
+        Raises :class:`ValueError` when no value in the column passes
+        the test.
+        """
         column = table.columns[self._column_name]
         data = column.values()
 
@@ -30,6 +39,12 @@ class First(Aggregation):
             raise ValueError('No values pass the given test.')
 
     def run(self, table):
+        """
+        Return the first value in the column that passes the test.
+
+        :returns: The first value in the column that passes the test,
+            or the first value in the column when no test is given.
+        """
         column = table.columns[self._column_name]
         data = column.values()
 
