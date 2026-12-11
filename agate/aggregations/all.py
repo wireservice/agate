@@ -22,9 +22,15 @@ class All(Aggregation):
             self._test = lambda d: d == test
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`Boolean` data type of the column.
+        """
         return Boolean()
 
     def validate(self, table):
+        """
+        Verify the named column exists in the table.
+        """
         table.columns[self._column_name]
 
     def run(self, table):
