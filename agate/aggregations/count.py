@@ -23,9 +23,17 @@ class Count(Aggregation):
         self._value = value
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Number` data type.
+        """
         return Number()
 
     def run(self, table):
+        """
+        :returns: The number of rows in the table, non-null values in
+            the column, or occurrences of the specified value,
+            depending on the arguments given.
+        """
         if self._column_name is not None:
             if self._value is not default:
                 return table.columns[self._column_name].values().count(self._value)
