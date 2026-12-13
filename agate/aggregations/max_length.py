@@ -20,9 +20,18 @@ class MaxLength(Aggregation):
         self._column_name = column_name
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :class:`.Number` data type of the column.
+        """
         return Number()
 
     def validate(self, table):
+        """
+        Verify the maximum length can be computed.
+
+        Raises :class:`.DataTypeError` when the column does not
+        contain :class:`.Text` data.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, Text):
