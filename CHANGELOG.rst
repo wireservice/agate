@@ -1,6 +1,7 @@
 1.14.3 - Unreleased
 -------------------
 
+- perf: :class:`.Date` and :class:`.DateTime` parse ISO 8601 dates (``YYYY-MM-DD``) with :meth:`datetime.date.fromisoformat` instead of parsedatetime. Loading a CSV file with a column of such dates is about 20 times faster. Years 0001 to 0099 are read as written, instead of as two-digit years.
 - feat: :class:`.Median`, :class:`.Percentiles`, :class:`.Quartiles`, :class:`.Quintiles`, :class:`.Deciles` and :class:`.IQR` can be applied to :class:`.TimeDelta` columns, like :class:`.Sum` and :class:`.Mean`.
 - fix: :meth:`.Table.distinct` now deduplicates rows when ``key`` is a sequence of column names.
 - fix: :class:`.Rank` ranks null values last when ``reverse=True``.

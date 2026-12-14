@@ -92,6 +92,13 @@ class DateTime(DataType):
 
             return dt
 
+        # Parse ISO 8601 dates directly: parsedatetime is slow, and dominates type inference.
+        if len(d) == 10 and d[4] == '-' and d[7] == '-':
+            try:
+                return datetime.datetime.combine(datetime.date.fromisoformat(d), datetime.time.min)
+            except ValueError:
+                pass
+
         try:
             (_, _, _, _, matched_text), = self._parser.nlp(d, sourceTime=self._source_time)
         except Exception:
