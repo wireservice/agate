@@ -236,11 +236,12 @@ class TestDate(unittest.TestCase):
         self.assertEqual(date_type.test(datetime.date(1994, 3, 1)), True)
 
     def test_iso_format(self):
-        values = ('1994-03-01', '2011-02-17')
+        values = ('1994-03-01', '2011-02-17', '0001-06-15')
         casted = tuple(self.type.cast(v) for v in values)
         self.assertSequenceEqual(casted, (
             datetime.date(1994, 3, 1),
-            datetime.date(2011, 2, 17)
+            datetime.date(2011, 2, 17),
+            datetime.date(1, 6, 15)
         ))
 
     def test_cast_parser(self):
