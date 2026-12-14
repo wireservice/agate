@@ -30,6 +30,13 @@ class Percentiles(Aggregation):
         self._column_name = column_name
 
     def validate(self, table):
+        """
+        Verify the percentiles can be computed.
+
+        Raises :class:`.DataTypeError` when the column does not
+        contain :class:`.Number` or :class:`.TimeDelta` data, and
+        warns when the column contains null values.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, (Number, TimeDelta)):
