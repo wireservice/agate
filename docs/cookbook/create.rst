@@ -58,6 +58,29 @@ In some cases agate's :class:`.TypeTester` may guess incorrectly. To override th
 
 This will use a generic TypeTester and override your specified columns with ``TypeTester.force``.
 
+When a column contains identifiers, numeric inference can remove leading zeros
+and make distinct identifiers compare equal. Download this
+`three-row identifier CSV <https://spreadsheettoapp.ai/examples/csv-identifier-check.csv>`_
+and save it as ``csv-identifier-check.csv`` to try both imports:
+
+.. code-block:: python
+
+    import agate
+
+    inferred = agate.Table.from_csv('csv-identifier-check.csv')
+    print([str(value) for value in inferred.columns['ExternalID'].values()])
+    # ['1', '1', '10']
+
+    preserved = agate.Table.from_csv(
+        'csv-identifier-check.csv',
+        column_types={'ExternalID': agate.Text()},
+    )
+    print(list(preserved.columns['ExternalID'].values()))
+    # ['001', '1', '010']
+
+Use the text type for identity columns before matching their values with
+another table. Other columns still use type inference.
+
 Limit type inference
 ====================
 
