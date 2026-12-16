@@ -93,3 +93,33 @@ class TestHomogenize(AgateTestCase):
         self.assertColumnNames(homogenized, self.column_names)
         self.assertColumnTypes(homogenized, [Number, Number, Text])
         self.assertRows(homogenized, rows)
+
+    def test_homogenize_single_column_flat_generator(self):
+        table = Table(self.rows, self.column_names, self.column_types)
+        homogenized = table.homogenize('one', (value for value in [2, 3]))
+        rows = (
+            (0, 4, 'a'),
+            (1, 3, 'b'),
+            (2, None, None),
+            (3, None, None),
+            (None, 2, 'c')
+        )
+
+        self.assertColumnNames(homogenized, self.column_names)
+        self.assertColumnTypes(homogenized, [Number, Number, Text])
+        self.assertRows(homogenized.order_by('one'), rows)
+
+    def test_homogenize_single_column_nested_generator(self):
+        table = Table(self.rows, self.column_names, self.column_types)
+        homogenized = table.homogenize(['one'], ([value] for value in [2, 3]))
+        rows = (
+            (0, 4, 'a'),
+            (1, 3, 'b'),
+            (2, None, None),
+            (3, None, None),
+            (None, 2, 'c')
+        )
+
+        self.assertColumnNames(homogenized, self.column_names)
+        self.assertColumnTypes(homogenized, [Number, Number, Text])
+        self.assertRows(homogenized.order_by('one'), rows)
