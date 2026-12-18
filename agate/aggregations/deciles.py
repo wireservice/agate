@@ -27,6 +27,11 @@ class Deciles(Aggregation):
         self._column_name = column_name
 
     def validate(self, table):
+        """
+        Verify that the column contains :class:`.Number` or
+        :class:`.TimeDelta` data, raising :class:`.DataTypeError` if it
+        does not, and warn if the column contains null values.
+        """
         column = table.columns[self._column_name]
 
         if not isinstance(column.data_type, (Number, TimeDelta)):
