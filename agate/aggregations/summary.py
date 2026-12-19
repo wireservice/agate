@@ -23,9 +23,19 @@ class Summary(Aggregation):
         self._cast = cast
 
     def get_aggregate_data_type(self, table):
+        """
+        Return the :code:`data_type` declared at construction, regardless
+        of the table, so this aggregation can be used with a
+        :class:`.TableSet`.
+        """
         return self._data_type
 
     def run(self, table):
+        """
+        Pass the named :class:`.Column` to :code:`func` and return its
+        result, cast to :code:`data_type` unless :code:`cast` is
+        :code:`False`.
+        """
         v = self._func(table.columns[self._column_name])
 
         if self._cast:
