@@ -7,13 +7,17 @@ from agate import config, utils
 from agate.data_types import Number, Text
 
 
+def _display_text(value):
+    return str(value).replace('\r\n', '↵').replace('\r', '↵').replace('\n', '↵')
+
+
 def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_width=20, locale=None,
                 max_precision=3):
     """
     Print a text-based view of the data in this table.
 
     The output of this method is GitHub Flavored Markdown (GFM) compatible.
-    LF, CRLF, and CR line breaks in cell values are displayed as :code:`↵`.
+    LF, CRLF, and CR line breaks in column names and cell values are displayed as :code:`↵`.
 
     :param max_rows:
         The maximum number of rows to display before truncating the data. This
@@ -56,6 +60,7 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
     columns_truncated = max_columns < len(self._column_names)
     column_names = []
     for column_name in self.column_names[:max_columns]:
+        column_name = _display_text(column_name)
         if max_column_width is not None and len(column_name) > max_column_width:
             column_names.append('{}{}'.format(column_name[:max_column_width - len_truncation], truncation))
         else:
@@ -102,7 +107,7 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
                     locale=locale
                 )
             else:
-                v = str(v).replace('\r\n', '↵').replace('\r', '↵').replace('\n', '↵')
+                v = _display_text(v)
 
             if max_column_width is not None and len(v) > max_column_width:
                 v = '{}{}'.format(v[:max_column_width - len_truncation], truncation)
