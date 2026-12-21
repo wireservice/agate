@@ -21,9 +21,26 @@ class Formula(Computation):
         self._cast = cast
 
     def get_computed_data_type(self, table):
+        """
+        Get the data type of the computed column.
+
+        This is always the ``data_type`` passed to the constructor:
+        unlike computations that derive their type from the table, a
+        formula's result type is declared by the caller, since the
+        function itself is arbitrary.
+        """
         return self._data_type
 
     def run(self, table):
+        """
+        Run this computation on a table.
+
+        Applies the function to each row in order and returns the
+        resulting values as a new column. Unless ``cast`` was
+        disabled, each return value is cast to ``data_type`` first,
+        so an invalid return value raises here rather than silently
+        producing a column of the wrong type.
+        """
         new_column = []
 
         for row in table.rows:
