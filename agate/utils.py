@@ -5,6 +5,7 @@ agate.
 
 import math
 import string
+import unicodedata
 from collections import OrderedDict
 from collections.abc import Sequence
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, getcontext
@@ -290,6 +291,52 @@ def deduplicate(values, column_names=False, separator='_'):
         final_values.append(final_value)
 
     return tuple(final_values)
+
+
+def text_width(text):
+    """
+    Return the number of columns that a string occupies in a terminal. East
+    Asian wide characters occupy two columns, and combining marks and
+    zero-width characters occupy none.
+    """
+    if text.isascii():
+        return len(text)
+
+    width = 0
+    for char in text:
+        if unicodedata.category(char) in ('Mn', 'Me', 'Cf'):
+            continue
+        width += 2 if unicodedata.east_asian_width(char) in ('W', 'F') else 1
+    return width
+
+
+def ljust_text(text, width):
+    """
+    Like :meth:`str.ljust`, but using :func:`text_width`.
+    """
+    return text + ' ' * (width - text_width(text))
+
+
+def rjust_text(text, width):
+    """
+    Like :meth:`str.rjust`, but using :func:`text_width`.
+    """
+    return ' ' * (width - text_width(text)) + text
+
+
+def truncate_text(text, max_width, truncation):
+    """
+    If a string is wider than :code:`max_width`, shorten it and append the
+    :code:`truncation` characters, such that the result fits.
+    """
+    if text_width(text) <= max_width:
+        return text
+
+    available = max_width - text_width(truncation)
+    end = 0
+    while end < len(text) and text_width(text[:end + 1]) <= available:
+        end += 1
+    return text[:end] + truncation
 
 
 def slugify(values, ensure_unique=False, **kwargs):
