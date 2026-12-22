@@ -81,3 +81,5 @@ class TestMisc(unittest.TestCase):
         self.assertEqual(truncate_text('abcdefg', 6, '...'), 'abc...')
         self.assertEqual(truncate_text('臺北市', 6, '...'), '臺北市')
         self.assertEqual(truncate_text('臺北市大安區', 8, '...'), '臺北...')
+        self.assertEqual(truncate_text('e\u0301e\u0301e\u0301e\u0301e\u0301', 4, '...'), 'e\u0301...')
+        self.assertEqual(truncate_text('abcdef', 2, '...'), '...')

@@ -334,7 +334,10 @@ def truncate_text(text, max_width, truncation):
 
     available = max_width - text_width(truncation)
     end = 0
-    while end < len(text) and text_width(text[:end + 1]) <= available:
+    for char in text:
+        available -= text_width(char)
+        if available < 0:
+            break
         end += 1
     return text[:end] + truncation
 
