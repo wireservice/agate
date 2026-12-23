@@ -31,6 +31,50 @@ Or, get several at once:
         ('salary_max', agate.Max('salary')),
     ])
 
+Averaging a text column with invalid entries
+============================================
+
+A single unexpected label can cause a column of numbers to be inferred as
+:class:`.Text`. To calculate a mean without changing the original table, cast
+each value with :class:`.Number` and count rejected entries separately.
+This keeps a missing value distinct from a value that failed to parse.
+
+.. code-block:: python
+
+    import agate
+
+    table = agate.Table(
+        [('10',), ('bad',), ('-2.5',), ('.5',), ('4',), (None,)],
+        ['value'], [agate.Text()]
+    )
+
+    number = agate.Number(locale='en_US')
+    total = 0
+    count = missing = rejected = 0
+
+    for text in table.columns['value'].values():
+        try:
+            value = number.cast(text)
+        except agate.CastError:
+            rejected += 1
+            continue
+
+        if value is None:
+            missing += 1
+        elif not value.is_finite():
+            rejected += 1
+        else:
+            total += value
+            count += 1
+
+    mean = total / count if count else None
+    print(mean, count, missing, rejected)  # 3.0 4 1 1
+
+Choose the locale that matches the input's decimal and grouping symbols.
+The denominator includes zeroes but excludes missing, unparseable and
+non-finite values. If no finite numbers remain, the result is ``None``.
+
+
 Aggregate statistics
 ====================
 
