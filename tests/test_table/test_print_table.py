@@ -148,3 +148,25 @@ class TestPrintTable(AgateTestCase):
 
         self.assertIn('a↵value with one newline', lines[2])
         self.assertIn('a↵↵value with two newlines', lines[4])
+
+    def test_print_table_wide_characters(self):
+        table = Table([('臺北市', 27), ('Hsinchu', 9)], ['城市', '氣溫'], [Text(), Number()])
+
+        output = StringIO()
+        table.print_table(output=output)
+
+        self.assertEqual(output.getvalue(), '| 城市    | 氣溫 |\n'
+                                            '| ------- | ---- |\n'
+                                            '| 臺北市  |   27 |\n'
+                                            '| Hsinchu |    9 |\n')
+
+    def test_print_table_wide_characters_max_column_width(self):
+        table = Table([('臺北市大安區',), ('Hsinchu',)], ['city'], [Text()])
+
+        output = StringIO()
+        table.print_table(output=output, max_column_width=8)
+
+        self.assertEqual(output.getvalue(), '| city    |\n'
+                                            '| ------- |\n'
+                                            '| 臺北... |\n'
+                                            '| Hsinchu |\n')

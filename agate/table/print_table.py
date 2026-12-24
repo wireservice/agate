@@ -26,7 +26,7 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
         A file-like object to print to.
     :param max_column_width:
         Truncate all columns to at most this width. The remainder will be
-        replaced with ellipsis.
+        replaced with ellipsis. East Asian wide characters count as two.
     :param locale:
         Provide a locale you would like to be used to format the output.
         By default it will use the system's setting.
@@ -46,7 +46,6 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
 
     ellipsis = config.get_option('ellipsis_chars')
     truncation = config.get_option('text_truncation_chars')
-    len_truncation = len(truncation)
     h_line = config.get_option('horizontal_line_char')
     v_line = config.get_option('vertical_line_char')
     locale = locale or config.get_option('default_locale')
@@ -55,15 +54,14 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
     columns_truncated = max_columns < len(self._column_names)
     column_names = []
     for column_name in self.column_names[:max_columns]:
-        if max_column_width is not None and len(column_name) > max_column_width:
-            column_names.append('{}{}'.format(column_name[:max_column_width - len_truncation], truncation))
-        else:
-            column_names.append(column_name)
+        if max_column_width is not None:
+            column_name = utils.truncate_text(column_name, max_column_width, truncation)
+        column_names.append(column_name)
 
     if columns_truncated:
         column_names.append(ellipsis)
 
-    widths = [len(n) for n in column_names]
+    widths = [utils.text_width(n) for n in column_names]
     number_formatters = []
     formatted_data = []
 
@@ -103,11 +101,10 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
             else:
                 v = str(v).replace('\n', '↵')
 
-            if max_column_width is not None and len(v) > max_column_width:
-                v = '{}{}'.format(v[:max_column_width - len_truncation], truncation)
+            if max_column_width is not None:
+                v = utils.truncate_text(v, max_column_width, truncation)
 
-            if len(v) > widths[j]:
-                widths[j] = len(v)
+            widths[j] = max(widths[j], utils.text_width(v))
 
             formatted_row.append(v)
 
@@ -128,9 +125,9 @@ def print_table(self, max_rows=20, max_columns=6, output=sys.stdout, max_column_
         for j, d in enumerate(formatted_row):
             # Text is left-justified, all other values are right-justified
             if isinstance(self._column_types[j], Text):
-                output = ' %s ' % d.ljust(widths[j])
+                output = ' %s ' % utils.ljust_text(d, widths[j])
             else:
-                output = ' %s ' % d.rjust(widths[j])
+                output = ' %s ' % utils.rjust_text(d, widths[j])
 
             row_output.append(output)
 
