@@ -298,13 +298,19 @@ def text_width(text):
     Return the number of columns that a string occupies in a terminal. East
     Asian wide characters occupy two columns, and combining marks and
     zero-width characters occupy none.
+
+    Decomposed Korean is a wide consonant, followed by a vowel and an optional
+    final consonant (U+1160-11FF, U+D7B0-D7FB), which are drawn inside the same
+    two columns.
     """
     if text.isascii():
         return len(text)
 
     width = 0
     for char in text:
-        if unicodedata.category(char) in ('Mn', 'Me', 'Cf'):
+        if unicodedata.category(char) in ('Mn', 'Me', 'Cf') and char != '\u00ad':
+            continue
+        if '\u1160' <= char <= '\u11ff' or '\ud7b0' <= char <= '\ud7fb':
             continue
         width += 2 if unicodedata.east_asian_width(char) in ('W', 'F') else 1
     return width
@@ -327,7 +333,8 @@ def rjust_text(text, width):
 def truncate_text(text, max_width, truncation):
     """
     If a string is wider than :code:`max_width`, shorten it and append the
-    :code:`truncation` characters, such that the result fits.
+    :code:`truncation` characters, such that the result fits. If not even the
+    :code:`truncation` characters fit, only these are returned.
     """
     if text_width(text) <= max_width:
         return text

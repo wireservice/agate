@@ -1,3 +1,4 @@
+import unicodedata
 import unittest
 from decimal import Decimal
 
@@ -75,6 +76,11 @@ class TestMisc(unittest.TestCase):
         self.assertEqual(text_width('e\u0301'), 1)
         self.assertEqual(text_width('臺北 101'), 8)
         self.assertEqual(text_width('ＡＢ'), 4)
+        # Decomposed Korean is as wide as composed Korean.
+        self.assertEqual(text_width('한국어'), 6)
+        self.assertEqual(text_width(unicodedata.normalize('NFD', '한국어')), 6)
+        # A soft hyphen is a format character, but occupies a column.
+        self.assertEqual(text_width('co\u00adop'), 5)
 
     def test_truncate_text(self):
         self.assertEqual(truncate_text('abcdef', 6, '...'), 'abcdef')
