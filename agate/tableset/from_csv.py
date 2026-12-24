@@ -32,7 +32,7 @@ def from_csv(cls, dir_path, column_names=None, column_types=None, row_names=None
     tables = OrderedDict()
 
     for path in glob(os.path.join(dir_path, '*.csv')):
-        name = os.path.split(path)[1].strip('.csv')
+        name = os.path.splitext(os.path.split(path)[1])[0]
 
         tables[name] = Table.from_csv(path, column_names, column_types, row_names=row_names, header=header, **kwargs)
 
