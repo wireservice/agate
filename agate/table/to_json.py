@@ -16,7 +16,7 @@ def to_json(self, path, key=None, newline=False, indent=None, **kwargs):
         If specified, JSON will be output as an hash instead of a list. May
         be either the name of a column from the this table containing
         unique values or a :class:`function` that takes a row and returns
-        a unique value.
+        a unique value. Decimal keys are normalized and converted to strings.
     :param newline:
         If `True`, output will be in the form of "newline-delimited JSON".
     :param indent:
@@ -64,12 +64,11 @@ def to_json(self, path, key=None, newline=False, indent=None, **kwargs):
             output = OrderedDict()
 
             for row in self._rows:
-                if key_is_row_function:
-                    k = key(row)
-                elif isinstance(row[key], Decimal):
-                    k = str(row[key].normalize())
-                else:
-                    k = str(row[key])
+                k = key(row) if key_is_row_function else row[key]
+                if isinstance(k, Decimal):
+                    k = str(k.normalize())
+                elif not key_is_row_function:
+                    k = str(k)
 
                 if k in output:
                     raise ValueError('Value %s is not unique in the key column.' % str(k))
