@@ -74,6 +74,13 @@ class TestJSON(AgateTestCase):
 
         assert str(exc.exception) == 'Value 3 is not unique in the key column.'
 
+    def test_to_json_decimal_key_func(self):
+        table = Table([[Decimal('3.00')]], ['number'], [Number()])
+        output = StringIO()
+        table.to_json(output, key=lambda row: row['number'])
+
+        self.assertEqual(json.loads(output.getvalue()), {'3': {'number': 3}})
+
     def test_to_json_key_func(self):
         table = Table(self.rows, self.column_names, self.column_types)
 
