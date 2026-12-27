@@ -74,6 +74,15 @@ class TestJSON(AgateTestCase):
 
         assert str(exc.exception) == 'Value 3 is not unique in the key column.'
 
+    def test_to_json_preserves_distinct_high_precision_keys(self):
+        keys = ['123456789012345678901234567891', '123456789012345678901234567892']
+        table = Table([(Decimal(k),) for k in keys], ['id'], [Number()])
+        output = StringIO()
+
+        table.to_json(output, key='id')
+
+        self.assertEqual(list(json.loads(output.getvalue())), keys)
+
     def test_to_json_key_func(self):
         table = Table(self.rows, self.column_names, self.column_types)
 
