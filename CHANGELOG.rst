@@ -3,6 +3,7 @@
 
 - feat: :class:`.Median`, :class:`.Percentiles`, :class:`.Quartiles`, :class:`.Quintiles`, :class:`.Deciles` and :class:`.IQR` can be applied to :class:`.TimeDelta` columns, like :class:`.Sum` and :class:`.Mean`.
 - fix: :meth:`.Table.distinct` now deduplicates rows when ``key`` is a sequence of column names.
+- fix: :meth:`.Table.select` uses the same unique names for row keys and columns when a column is selected more than once. Previously, :meth:`.Table.to_json` could omit a column.
 - fix: :class:`.Rank` ranks null values last when ``reverse=True``.
 - fix: :meth:`.Table.from_fixed` reads the schema instead of the data file when ``schema_path`` is a file-like object.
 - fix: :class:`.PercentileRank` returns a null rank for null values instead of raising a ``TypeError``.
