@@ -148,3 +148,23 @@ class TestPrintTable(AgateTestCase):
 
         self.assertIn('a↵value with one newline', lines[2])
         self.assertIn('a↵↵value with two newlines', lines[4])
+
+    def test_print_table_replace_carriage_returns(self):
+        for newline in ('\r\n', '\r'):
+            with self.subTest(newline=newline):
+                table = Table([(f'a{newline}b',)], ['value'], [Text()])
+                output = StringIO()
+                table.print_table(output=output)
+
+                self.assertEqual(output.getvalue(), '| value |\n| ----- |\n| a↵b   |\n')
+
+    def test_print_table_multiline_column_name(self):
+        for newline in ('\n', '\r', '\r\n'):
+            with self.subTest(newline=newline):
+                name = f'a{newline}b'
+                table = Table([('x',)], [name], [Text()])
+                output = StringIO()
+                table.print_table(output=output, max_column_width=3)
+
+                self.assertEqual(output.getvalue(), '| a↵b |\n| --- |\n| x   |\n')
+                self.assertEqual(table.column_names, (name,))
