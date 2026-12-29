@@ -13,6 +13,7 @@
 - fix: :meth:`.Table.join`, with ``require_match=True`` and a composite key, raises a ``ValueError`` for an unmatched key, instead of a ``TypeError``.
 - fix: :meth:`.Table.limit`, if ``stop`` is 0, returns no rows, and, if ``step`` is 0, raises a ``ValueError``, like a slice. Previously, it ignored them.
 - fix: :meth:`.Table.print_html` escapes HTML in column names and cell values.
+- fix: :class:`.Percentiles` returns the correct value at exact rank boundaries. For example, the 7th percentile of 1 to 100 is 7.5, not 8.
 
 1.14.2 - February 27, 2026
 --------------------------
