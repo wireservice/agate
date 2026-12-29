@@ -164,3 +164,14 @@ class TestPrintHTML(AgateTestCase):
         self.assertEqual(html.count('<tr>'), 4)
         self.assertEqual(html.count('<th>'), 3)
         self.assertEqual(html.count('<td '), 9)
+
+    def test_print_html_escape(self):
+        table = Table([('<b>x</b>', 'a&b')], ['<i>h</i>', 'plain'], [self.text_type, self.text_type])
+
+        output = StringIO()
+        table.print_html(output=output)
+        html = output.getvalue()
+
+        self.assertIn('<th>&lt;i&gt;h&lt;/i&gt;</th>', html)
+        self.assertIn('<td style="text-align: left;">&lt;b&gt;x&lt;/b&gt;</td>', html)
+        self.assertIn('<td style="text-align: left;">a&amp;b</td>', html)
