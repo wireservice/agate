@@ -31,6 +31,14 @@ Or, get several at once:
         ('salary_max', agate.Max('salary')),
     ])
 
+For a :class:`.TimeDelta` column, :class:`.StDev` and :class:`.PopulationStDev` return durations rounded to the nearest microsecond.
+For example, the population standard deviation of 10 and 20 seconds is 5 seconds.
+
+.. code-block:: python
+
+    times = agate.Table([('10s',), ('20s',)], ['elapsed'], [agate.TimeDelta()])
+    times.aggregate(agate.PopulationStDev('elapsed'))
+
 Aggregate statistics
 ====================
 

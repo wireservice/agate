@@ -247,6 +247,65 @@ class TestDateTimeAggregation(unittest.TestCase):
     def test_sum_all_nulls(self):
         self.assertEqual(Sum('null').run(self.time_delta_table), datetime.timedelta(0))
 
+    def test_stdev_time_delta(self):
+        self.assertEqual(self.time_delta_table.aggregate(StDev('test')), datetime.timedelta(microseconds=7_071_068))
+        self.assertEqual(self.time_delta_table.aggregate(PopulationStDev('test')), datetime.timedelta(seconds=5))
+
+    def test_stdev_time_delta_with_nulls(self):
+        for aggregation in (StDev, PopulationStDev):
+            with self.assertWarns(NullCalculationWarning):
+                self.assertIsNone(self.time_delta_table.aggregate(aggregation('null')))
+
+        with self.assertWarns(NullCalculationWarning):
+            self.assertIsNone(self.time_delta_table.aggregate(StDev('mixed')))
+        with self.assertWarns(NullCalculationWarning):
+            self.assertEqual(self.time_delta_table.aggregate(PopulationStDev('mixed')), datetime.timedelta(0))
+
+    def test_stdev_time_delta_precision(self):
+        # Keep a one-microsecond difference even where total_seconds() loses it.
+        start = datetime.timedelta(days=1_000_000)
+        tick = datetime.timedelta.resolution
+        table = Table([(start,), (start + tick,)], ['test'], [TimeDelta()])
+
+        self.assertEqual(table.aggregate(StDev('test')), tick)
+        self.assertEqual(table.aggregate(PopulationStDev('test')), datetime.timedelta(0))
+
+    def test_population_stdev_time_delta_rounding(self):
+        # For two values, the population deviation is half their distance.
+        # Round halves to the even microsecond, as timedelta division does.
+        for extra in (1, 3):
+            distance = datetime.timedelta(days=1_000_000, seconds=1, microseconds=extra)
+            table = Table([(datetime.timedelta(0),), (distance,)], ['test'], [TimeDelta()])
+            self.assertEqual(table.aggregate(PopulationStDev('test')), distance / 2)
+
+    def test_stdev_time_delta_grouped(self):
+        rows = [
+            ('varying', datetime.timedelta(seconds=-1)),
+            ('varying', datetime.timedelta(seconds=1)),
+            ('constant', datetime.timedelta(seconds=2)),
+            ('constant', datetime.timedelta(seconds=2)),
+            ('single', datetime.timedelta(seconds=3)),
+        ]
+        table = Table(rows, ['group', 'test'], [Text(), TimeDelta()])
+        result = table.group_by('group').aggregate([
+            ('sample', StDev('test')),
+            ('population', PopulationStDev('test')),
+        ])
+
+        self.assertIsInstance(result.columns['sample'].data_type, TimeDelta)
+        self.assertIsInstance(result.columns['population'].data_type, TimeDelta)
+        self.assertEqual(result.rows['varying']['sample'], datetime.timedelta(microseconds=1_414_214))
+        self.assertEqual(result.rows['varying']['population'], datetime.timedelta(seconds=1))
+        self.assertEqual(result.rows['constant']['sample'], datetime.timedelta(0))
+        self.assertEqual(result.rows['constant']['population'], datetime.timedelta(0))
+        self.assertIsNone(result.rows['single']['sample'])
+        self.assertEqual(result.rows['single']['population'], datetime.timedelta(0))
+
+    def test_variance_rejects_time_delta(self):
+        for aggregation in (Variance, PopulationVariance):
+            with self.assertRaises(DataTypeError):
+                self.time_delta_table.aggregate(aggregation('test'))
+
     def test_median(self):
         self.assertIsInstance(Median('test').get_aggregate_data_type(self.time_delta_table), TimeDelta)
         Median('test').validate(self.time_delta_table)
