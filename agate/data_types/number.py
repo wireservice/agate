@@ -55,6 +55,8 @@ class Number(DataType):
         """
         Cast a single value to a :class:`decimal.Decimal`.
 
+        Numeric strings retain their precision regardless of the current decimal context.
+
         :returns:
             :class:`decimal.Decimal` or :code:`None`.
         """
@@ -97,7 +99,12 @@ class Number(DataType):
             raise CastError('Can not parse value "%s" as Decimal without leading zeroes' % d)
 
         try:
-            return Decimal(d) * sign
+            value = Decimal(d)
+            if not value.is_finite():
+                return value * sign
+
+            # Multiplication and unary minus both round to the context precision.
+            return value.copy_negate() if sign == NEGATIVE else value
         # The Decimal class will return an InvalidOperation exception on most Python implementations,
         # but PyPy3 may return a ValueError if the string is not translatable to ASCII
         except (InvalidOperation, ValueError):
