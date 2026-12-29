@@ -1,7 +1,7 @@
 import json
 import os
 from collections import OrderedDict
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 
 def to_json(self, path, key=None, newline=False, indent=None, **kwargs):
@@ -67,7 +67,10 @@ def to_json(self, path, key=None, newline=False, indent=None, **kwargs):
                 if key_is_row_function:
                     k = key(row)
                 elif isinstance(row[key], Decimal):
-                    k = str(row[key].normalize())
+                    value = row[key]
+                    with localcontext() as ctx:
+                        ctx.prec = max(ctx.prec, len(value.as_tuple().digits))
+                        k = str(value.normalize())
                 else:
                     k = str(row[key])
 
