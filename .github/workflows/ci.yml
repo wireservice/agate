@@ -24,7 +24,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: pip install .[test]
+      # lxml has no wheels for PyPy. On Windows, STATICBUILD builds its libxml2 and libxslt dependencies with vcpkg.
+      - env:
+          STATICBUILD: ${{ matrix.os == 'windows-latest' && startsWith(matrix.python-version, 'pypy') && 'true' || '' }}
+        run: pip install .[test]
       - env:
           LANG: en_US.UTF-8
           PYTHONIOENCODING: utf-8
