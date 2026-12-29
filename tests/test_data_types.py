@@ -1,7 +1,7 @@
 import datetime
 import pickle
 import unittest
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from zoneinfo import ZoneInfo
 
 import parsedatetime
@@ -149,6 +149,12 @@ class TestNumber(unittest.TestCase):
             casted,
             (Decimal('2'), Decimal('1'), None, Decimal('2.7'), None, Decimal('2.7'), Decimal('200000000'))
         )
+
+    def test_cast_preserves_precision(self):
+        with localcontext() as context:
+            context.prec = 4
+            self.assertEqual(self.type.cast('123.45'), Decimal('123.45'))
+            self.assertEqual(self.type.cast('-$123.45'), Decimal('-123.45'))
 
     def test_boolean_cast(self):
         values = (True, False)
