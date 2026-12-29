@@ -1,5 +1,7 @@
 import json
+import os
 import shutil
+import tempfile
 from collections import OrderedDict
 from io import StringIO
 
@@ -88,6 +90,26 @@ class TestTableSet(AgateTestCase):
             self.assertSequenceEqual(tableset1[name].rows[0], tableset2[name].rows[0])
             self.assertSequenceEqual(tableset1[name].rows[1], tableset2[name].rows[1])
             self.assertSequenceEqual(tableset1[name].rows[2], tableset2[name].rows[2])
+
+    def test_from_csv_names_not_mangled(self):
+        with tempfile.TemporaryDirectory() as dir_path:
+            for filename in ['values.csv', 'scv.csv']:
+                with open(os.path.join(dir_path, filename), 'w') as f:
+                    f.write('a,b\n1,2\n')
+
+            tableset = TableSet.from_csv(dir_path)
+
+        self.assertEqual(sorted(tableset.keys()), ['scv', 'values'])
+
+    def test_from_json_names_not_mangled(self):
+        with tempfile.TemporaryDirectory() as dir_path:
+            for filename in ['notes.json', 'json.json']:
+                with open(os.path.join(dir_path, filename), 'w') as f:
+                    json.dump([{'a': 1}], f)
+
+            tableset = TableSet.from_json(dir_path)
+
+        self.assertEqual(sorted(tableset.keys()), ['json', 'notes'])
 
     def test_tableset_from_csv_invalid_dir(self):
         with self.assertRaises(IOError):
