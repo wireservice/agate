@@ -279,6 +279,24 @@ class TestDateTimeAggregation(unittest.TestCase):
         IQR('test').validate(self.time_delta_table)
         self.assertEqual(IQR('test').run(self.time_delta_table), datetime.timedelta(seconds=10))
 
+    def test_mad(self):
+        self.assertIsInstance(MAD('test').get_aggregate_data_type(self.time_delta_table), TimeDelta)
+        MAD('test').validate(self.time_delta_table)
+        self.assertEqual(MAD('test').run(self.time_delta_table), datetime.timedelta(seconds=5))
+
+    def test_mode(self):
+        rows = [
+            [datetime.timedelta(seconds=10)],
+            [datetime.timedelta(seconds=20)],
+            [datetime.timedelta(seconds=20)],
+        ]
+
+        table = Table(rows, ['test'], [TimeDelta()])
+
+        self.assertIsInstance(Mode('test').get_aggregate_data_type(table), TimeDelta)
+        Mode('test').validate(table)
+        self.assertEqual(Mode('test').run(table), datetime.timedelta(seconds=20))
+
 
 class TestNumberAggregation(unittest.TestCase):
     def setUp(self):
