@@ -6,6 +6,8 @@ agate actively encourages contributions from people of all genders, races, ethni
 
 We seek contributions from developers and non-developers of all skill levels. We will typically accept bug fixes, documentation updates, and new cookbook recipes with minimal fuss. If you want to work on a larger feature—great! The maintainers will be happy to provide feedback and code review on your implementation.
 
+Before opening a pull request, read the `pull request rules <https://github.com/wireservice/.github/blob/main/CONTRIBUTING.md>`__.
+
 Before making any changes or additions to agate, please be sure to read about the principles of agate in the `About <about.html>`_ section of the documentation.
 
 Process for documentation
