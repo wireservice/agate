@@ -78,6 +78,28 @@ class TestPivot(AgateTestCase):
         with self.assertRaises(ValueError):
             table.pivot(['race', 'gender'], key_name='foo')
 
+    def test_pivot_computed_row_key(self):
+        table = Table(self.rows, self.column_names, self.column_types)
+
+        for name in (None, 'cohort'):
+            with self.subTest(key_name=name):
+                result = table.pivot(lambda r: str(r['age']) + 'y', 'gender', key_name=name)
+
+                self.assertColumnNames(result, [name or 'group', 'male', 'female'])
+                self.assertColumnTypes(result, [Text, Number, Number])
+                self.assertRowNames(result, ['20y', '25y'])
+                self.assertRows(result, [('20y', 2, 1), ('25y', 1, 2)])
+
+    def test_pivot_renamed_row_key(self):
+        table = Table(self.rows, self.column_names, self.column_types)
+
+        result = table.pivot('age', 'gender', Sum('age'), key_name='years')
+
+        self.assertColumnNames(result, ['years', 'male', 'female'])
+        self.assertColumnTypes(result, [Number, Number, Number])
+        self.assertRowNames(result, [20, 25])
+        self.assertRows(result, [(20, 40, 20), (25, 25, 50)])
+
     def test_pivot_no_key(self):
         table = Table(self.rows, self.column_names, self.column_types)
 
