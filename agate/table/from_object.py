@@ -35,7 +35,8 @@ def from_object(cls, obj, row_names=None, column_types=None):
             'three': 'd'
         }
 
-    Column names and types will be inferred from the data.
+    Column names and types will be inferred from the data. Columns appear
+    in the order their keys are first encountered.
 
     Not all rows are required to have the same keys. Missing elements will
     be filled in with null values.
@@ -68,17 +69,8 @@ def from_object(cls, obj, row_names=None, column_types=None):
     """
     from agate.table import Table
 
-    column_names = []
-    row_objects = []
-
-    for sub in obj:
-        parsed = utils.parse_object(sub)
-
-        for key in parsed.keys():
-            if key not in column_names:
-                column_names.append(key)
-
-        row_objects.append(parsed)
+    row_objects = [utils.parse_object(sub) for sub in obj]
+    column_names = list(dict.fromkeys(key for row in row_objects for key in row))
 
     rows = []
 
