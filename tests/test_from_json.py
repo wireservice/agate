@@ -21,6 +21,23 @@ class TestJSON(AgateTestCase):
             Number(), Text(), Boolean(), Date(), DateTime(), TimeDelta()
         ]
 
+    def test_from_object_column_order(self):
+        rows = iter([
+            {'z': 10, 'a': [20]},
+            {'a': [30, 40], 'z': 50},
+            {'a': [60]}
+        ])
+
+        table = Table.from_object(rows)
+
+        self.assertEqual(len(table.rows), 3)
+        self.assertColumnNames(table, ['z', 'a/0', 'a/1'])
+        self.assertRows(table, [
+            [10, 20, None],
+            [50, 30, 40],
+            [None, 60, None]
+        ])
+
     def test_from_json(self):
         table1 = Table(self.rows, self.column_names, self.column_types)
         table2 = Table.from_json('examples/test.json')
