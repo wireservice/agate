@@ -62,3 +62,4 @@ agate is made by a community. The following individuals have contributed code, d
 * `Twiink <https://github.com/Twiink>`__
 * `Rahul <https://github.com/rahul05ranjan>`__
 * `hassan <https://github.com/h55n>`__
+* `y9772047-del <https://github.com/y9772047-del>`__

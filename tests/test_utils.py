@@ -1,7 +1,42 @@
 import unittest
+import warnings
 from decimal import Decimal
 
-from agate.utils import Quantiles, letter_name, round_limits
+from agate.utils import Quantiles, deduplicate, letter_name, round_limits
+from agate.warns import DuplicateColumnWarning, UnnamedColumnWarning
+
+
+class TestDeduplicate(unittest.TestCase):
+    def test_suffix_collisions(self):
+        names = iter(['a', 'a-2', 'a', 'a-4', 'a', 'a-2', 'a-3'])
+        self.assertEqual(
+            deduplicate(names, separator='-'),
+            ('a', 'a-2', 'a-3', 'a-4', 'a-5', 'a-2-2', 'a-3-2')
+        )
+
+    def test_generated_column_name_collision(self):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            self.assertEqual(deduplicate(['b', None, 'b'], column_names=True), ('b', 'b_2', 'b_3'))
+        self.assertEqual([w.category for w in caught], [
+            UnnamedColumnWarning, DuplicateColumnWarning, DuplicateColumnWarning
+        ])
+        self.assertIn('b_3', str(caught[-1].message))
+
+    def test_unique_names_do_not_scan_previous_names(self):
+        comparisons = 0
+
+        class Name(str):
+            __hash__ = str.__hash__
+
+            def __eq__(self, other):
+                nonlocal comparisons
+                comparisons += 1
+                return super().__eq__(other)
+
+        names = tuple(Name(i) for i in range(100))
+        self.assertEqual(deduplicate(names), names)
+        self.assertLess(comparisons, len(names))
 
 
 class TestQuantiles(unittest.TestCase):

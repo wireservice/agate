@@ -263,7 +263,8 @@ def deduplicate(values, column_names=False, separator='_'):
         if column names are None or duplicates. None values will be replaced with
         letter indices.
     """
-    final_values = []
+    # Keys retain output order. Each value is the next suffix to try for that name.
+    next_suffix = {}
 
     for i, value in enumerate(values):
         if column_names:
@@ -278,18 +279,21 @@ def deduplicate(values, column_names=False, separator='_'):
             new_value = value
 
         final_value = new_value
-        duplicates = 0
+        suffix = next_suffix.get(new_value)
 
-        while final_value in final_values:
-            final_value = new_value + separator + str(duplicates + 2)
-            duplicates += 1
+        if suffix is not None:
+            # An explicit name may already occupy a generated suffix.
+            while final_value in next_suffix:
+                final_value = new_value + separator + str(suffix)
+                suffix += 1
+            next_suffix[new_value] = suffix
 
-        if column_names and duplicates > 0:
-            warn_duplicate_column(new_value, final_value)
+            if column_names:
+                warn_duplicate_column(new_value, final_value)
 
-        final_values.append(final_value)
+        next_suffix[final_value] = 2
 
-    return tuple(final_values)
+    return tuple(next_suffix)
 
 
 def slugify(values, ensure_unique=False, **kwargs):
