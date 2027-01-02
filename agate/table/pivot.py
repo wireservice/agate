@@ -70,7 +70,9 @@ def pivot(self, key=None, pivot=None, aggregation=None, computation=None, defaul
         may wish to set this to :code:`None`.
     :param key_name:
         A name for the key column in the output table. This is most
-        useful when the provided key is a function. This argument is not
+        useful when the provided key is a function. For example,
+        :code:`table.pivot(lambda r: r['name'][0], 'gender', key_name='initial')`
+        groups rows by first initial. This argument is not
         valid when :code:`key` is a sequence.
     :returns:
         A new :class:`.Table`.
@@ -119,7 +121,9 @@ def pivot(self, key=None, pivot=None, aggregation=None, computation=None, defaul
 
         column_types = [column_type] * pivot_count
 
-        table = table.denormalize(key, pivot, computation_name or aggregation_name, default_value=default_value,
+        # Aggregation has already evaluated callable keys and applied key_name.
+        row_keys = list(table.column_names[:len(key)])
+        table = table.denormalize(row_keys, pivot, computation_name or aggregation_name, default_value=default_value,
                                   column_types=column_types)
     else:
         table = groups.aggregate([
