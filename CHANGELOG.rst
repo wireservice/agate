@@ -1,17 +1,20 @@
 1.14.3 - Unreleased
 -------------------
 
-- feat: :class:`.Median`, :class:`.Percentiles`, :class:`.Quartiles`, :class:`.Quintiles`, :class:`.Deciles` and :class:`.IQR` can be applied to :class:`.TimeDelta` columns, like :class:`.Sum` and :class:`.Mean`.
-- fix: :meth:`.Table.distinct` now deduplicates rows when ``key`` is a sequence of column names.
-- fix: :class:`.Rank` ranks null values last when ``reverse=True``.
-- fix: :meth:`.Table.from_fixed` reads the schema instead of the data file when ``schema_path`` is a file-like object.
-- fix: :class:`.PercentileRank` returns a null rank for null values instead of raising a ``TypeError``.
-- fix: :class:`.PercentChange` returns null for a row whose "before" value is zero instead of raising a ``decimal.DivisionByZero`` error.
-- fix: :meth:`.Table.pivot` uses the data type of the ``computation``, not of the ``aggregation``, for the pivoted columns. For example, a :class:`.Formula` that returns text no longer raises a ``CastError``.
-- fix: :class:`.MAD` returns the correct median absolute deviation.
-- fix: :meth:`.Table.join` accepts ``right_key`` as a sequence containing column indices, like ``[0, 1]``. Previously, it raised a ``ValueError``.
-- fix: :meth:`.Table.join`, if the right table has any columns with values identical to the ``right_key`` column, omits the ``right_key`` column from the output, instead of the first of the identical columns.
-- fix: :meth:`.Table.join`, with ``require_match=True`` and a composite key, raises a ``ValueError`` for an unmatched key, instead of a ``TypeError``.
+- feat: :class:`.Median`, :class:`.Percentiles`, :class:`.Quartiles`, :class:`.Quintiles`, :class:`.Deciles`, :class:`.IQR`, :class:`.MAD` and :class:`.Mode` can be applied to :class:`.TimeDelta` columns, like :class:`.Sum` and :class:`.Mean`. (:pr:`837`)
+- fix: :meth:`.Table.distinct` now deduplicates rows when ``key`` is a sequence of column names. (:pr:`804`)
+- fix: :class:`.Rank` ranks null values last when ``reverse=True``. (:pr:`811`)
+- fix: :meth:`.Table.from_fixed` reads the schema instead of the data file when ``schema_path`` is a file-like object. (:pr:`813`)
+- fix: :class:`.PercentileRank` returns a null rank for null values instead of raising a ``TypeError``. (:pr:`814`)
+- fix: :meth:`.Table.pivot` uses the data type of the ``computation``, not of the ``aggregation``, for the pivoted columns. For example, a :class:`.Formula` that returns text no longer raises a ``CastError``. (:pr:`830`)
+- fix: :class:`.MAD` returns the correct median absolute deviation. (:pr:`819`)
+- fix: :meth:`.Table.join` accepts ``right_key`` as a sequence containing column indices, like ``[0, 1]``. Previously, it raised a ``ValueError``. (:pr:`828`)
+- fix: :meth:`.Table.join`, if the right table has any columns with values identical to the ``right_key`` column, omits the ``right_key`` column from the output, instead of the first of the identical columns. (:pr:`828`)
+- fix: :meth:`.Table.join`, with ``require_match=True`` and a composite key, raises a ``ValueError`` for an unmatched key, instead of a ``TypeError``. (:pr:`828`)
+- fix: :meth:`.Table.limit`, if ``stop`` is 0, returns no rows, and, if ``step`` is 0, raises a ``ValueError``, like a slice. Previously, it ignored them. (:pr:`851`)
+- fix: :meth:`.Table.print_html` escapes HTML in column names and cell values. (:pr:`839`)
+- fix: :class:`.Percentiles` returns the correct value at exact rank boundaries. For example, the 7th percentile of 1 to 100 is 7.5, not 8. (:pr:`835`)
+- fix: :class:`.PercentChange` returns null for a row whose "before" value is zero instead of raising a ``decimal.DivisionByZero`` error. (:pr:`849`)
 
 1.14.2 - February 27, 2026
 --------------------------
