@@ -3,7 +3,8 @@ from agate import utils
 
 def distinct(self, key=None):
     """
-    Create a new table with only unique rows.
+    Create a new table with only unique rows. Keep the first row for each
+    key, in input order. A key function may also return unhashable values.
 
     :param key:
         Either the name of a single column to use to identify unique rows, a
@@ -16,7 +17,7 @@ def distinct(self, key=None):
     key_is_row_function = hasattr(key, '__call__')
     key_is_sequence = utils.issequence(key)
 
-    uniques = []
+    uniques = {}
     rows = []
 
     if self._row_names is not None:
@@ -34,11 +35,24 @@ def distinct(self, key=None):
         else:
             k = row[key]
 
-        if k not in uniques:
-            uniques.append(k)
-            rows.append(row)
+        if isinstance(uniques, dict):
+            try:
+                if k in uniques:
+                    continue
+                uniques[k] = None
+            except TypeError:
+                # An unhashable key can compare equal to a hashable one
+                # (e.g. set and frozenset). Keep comparing against all keys.
+                uniques = list(uniques)
 
-            if self._row_names is not None:
-                row_names.append(self._row_names[i])
+        if isinstance(uniques, list):
+            if k in uniques:
+                continue
+            uniques.append(k)
+
+        rows.append(row)
+
+        if self._row_names is not None:
+            row_names.append(self._row_names[i])
 
     return self._fork(rows, row_names=row_names)
