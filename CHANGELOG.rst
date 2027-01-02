@@ -14,6 +14,7 @@
 - fix: :meth:`.Table.limit`, if ``stop`` is 0, returns no rows, and, if ``step`` is 0, raises a ``ValueError``, like a slice. Previously, it ignored them. (:pr:`851`)
 - fix: :meth:`.Table.print_html` escapes HTML in column names and cell values. (:pr:`839`)
 - fix: :class:`.Percentiles` returns the correct value at exact rank boundaries. For example, the 7th percentile of 1 to 100 is 7.5, not 8. (:pr:`835`)
+- fix: :meth:`.Table.print_table` and :meth:`.Table.print_bars` align columns containing East Asian wide characters or combining marks. (:pr:`907`)
 
 1.14.2 - February 27, 2026
 --------------------------

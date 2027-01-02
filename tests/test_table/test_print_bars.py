@@ -102,3 +102,14 @@ class TestPrintBars(AgateTestCase):
                                             "c         1 |       \n"
                                             "            +------+\n"
                                             "            0  " + format_decimal(2000, format='#,##0') + "\n")
+
+    def test_print_bars_wide_characters(self):
+        table = Table([('臺北市', 2), ('Hsinchu', 1)], ['城市', 'n'], [Text(), Number()])
+
+        output = StringIO()
+        table.print_bars('城市', 'n', width=20, printable=True, output=output)
+        lines = output.getvalue().split('\n')
+
+        self.assertEqual(lines[0], '城市    n')
+        self.assertTrue(lines[1].startswith('臺北市  2 |'))
+        self.assertTrue(lines[2].startswith('Hsinchu 1 |'))

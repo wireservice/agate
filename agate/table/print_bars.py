@@ -79,8 +79,8 @@ def print_bars(self, label_column_name='group', value_column_name='Count', domai
                 locale=locale
             ))
 
-    max_label_width = max(max([len(label) for label in formatted_labels]), len(y_label))
-    max_value_width = max(max([len(value) for value in formatted_values]), len(x_label))
+    max_label_width = max(max([utils.text_width(label) for label in formatted_labels]), utils.text_width(y_label))
+    max_value_width = max(max([utils.text_width(value) for value in formatted_values]), utils.text_width(x_label))
 
     plot_width = width - (max_label_width + max_value_width + 2)
 
@@ -172,7 +172,7 @@ def print_bars(self, label_column_name='group', value_column_name='Count', domai
         output.write(line + '\n')
 
     # Chart top
-    top_line = f'{y_label.ljust(max_label_width)} {x_label.rjust(max_value_width)}'
+    top_line = f'{utils.ljust_text(y_label, max_label_width)} {utils.rjust_text(x_label, max_value_width)}'
     write(top_line)
 
     # Bars
@@ -185,8 +185,8 @@ def print_bars(self, label_column_name='group', value_column_name='Count', domai
         elif value < 0:
             bar_width = plot_negative_width - project(value)
 
-        label_text = label.ljust(max_label_width)
-        value_text = formatted_values[i].rjust(max_value_width)
+        label_text = utils.ljust_text(label, max_label_width)
+        value_text = utils.rjust_text(formatted_values[i], max_value_width)
 
         bar = bar_mark * bar_width
 

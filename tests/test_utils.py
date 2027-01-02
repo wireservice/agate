@@ -1,7 +1,8 @@
+import unicodedata
 import unittest
 from decimal import Decimal
 
-from agate.utils import Quantiles, letter_name, round_limits
+from agate.utils import Quantiles, letter_name, round_limits, text_width, truncate_text
 
 
 class TestQuantiles(unittest.TestCase):
@@ -67,3 +68,24 @@ class TestMisc(unittest.TestCase):
         self.assertEqual(letter_name(25), 'z')
         self.assertEqual(letter_name(30), 'ee')
         self.assertEqual(letter_name(77), 'zzz')
+
+    def test_text_width(self):
+        self.assertEqual(text_width(''), 0)
+        self.assertEqual(text_width('abc'), 3)
+        self.assertEqual(text_width('é'), 1)
+        self.assertEqual(text_width('e\u0301'), 1)
+        self.assertEqual(text_width('臺北 101'), 8)
+        self.assertEqual(text_width('ＡＢ'), 4)
+        # Decomposed Korean is as wide as composed Korean.
+        self.assertEqual(text_width('한국어'), 6)
+        self.assertEqual(text_width(unicodedata.normalize('NFD', '한국어')), 6)
+        # A soft hyphen is a format character, but occupies a column.
+        self.assertEqual(text_width('co\u00adop'), 5)
+
+    def test_truncate_text(self):
+        self.assertEqual(truncate_text('abcdef', 6, '...'), 'abcdef')
+        self.assertEqual(truncate_text('abcdefg', 6, '...'), 'abc...')
+        self.assertEqual(truncate_text('臺北市', 6, '...'), '臺北市')
+        self.assertEqual(truncate_text('臺北市大安區', 8, '...'), '臺北...')
+        self.assertEqual(truncate_text('e\u0301e\u0301e\u0301e\u0301e\u0301', 4, '...'), 'e\u0301...')
+        self.assertEqual(truncate_text('abcdef', 2, '...'), '...')
